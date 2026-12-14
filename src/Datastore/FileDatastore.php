@@ -46,7 +46,7 @@ final readonly class FileDatastore implements Datastore
             return [];
         }
 
-        return self::safeGet($filename);
+        return $this->safeGet($filename);
     }
 
     #[Override]

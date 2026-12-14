@@ -6,13 +6,14 @@ use olvlvl\ComposerAttributeCollector\CollectionRenderer\EmbeddedCollectionRende
 use olvlvl\ComposerAttributeCollector\CollectionRenderer\ReferenceCollectionRenderer;
 use olvlvl\ComposerAttributeCollector\Config;
 use olvlvl\ComposerAttributeCollector\Factory\CollectionRendererFactory;
+use olvlvl\ComposerAttributeCollector\Strategy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CollectionRendererFactoryTest extends TestCase
 {
     #[DataProvider('provideRenderer')]
-    public function testFrom(string $strategy, string $expected): void
+    public function testFrom(Strategy $strategy, string $expected): void
     {
         $config = self::makeConfig($strategy);
 
@@ -20,17 +21,17 @@ final class CollectionRendererFactoryTest extends TestCase
     }
 
     /**
-     * @return array<string, array{ string, class-string }>
+     * @return array<string, array{ Strategy, class-string }>
      */
     public static function provideRenderer(): array
     {
         return [
-            'embedded' => [ Config::STRATEGY_EMBEDDED, EmbeddedCollectionRenderer::class ],
-            'reference' => [ Config::STRATEGY_REFERENCE, ReferenceCollectionRenderer::class ],
+            'embedded' => [ Strategy::Embedded, EmbeddedCollectionRenderer::class ],
+            'reference' => [ Strategy::Reference, ReferenceCollectionRenderer::class ],
         ];
     }
 
-    private static function makeConfig(string $strategy): Config
+    private static function makeConfig(Strategy $strategy): Config
     {
         return new Config(
             vendorDir: __DIR__,

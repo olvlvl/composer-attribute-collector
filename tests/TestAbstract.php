@@ -23,6 +23,7 @@ use Acme81\Attribute\ParameterB;
 use Acme85\PSR4\SampleWithClosure;
 use olvlvl\ComposerAttributeCollector\Attributes;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Strategy;
 use olvlvl\ComposerAttributeCollector\TargetClass;
 use olvlvl\ComposerAttributeCollector\TargetMethod;
 use olvlvl\ComposerAttributeCollector\TargetParameter;
@@ -44,10 +45,7 @@ abstract class TestAbstract extends TestCase
      */
     private static array $initialized = [];
 
-    /**
-     * @return Config::STRATEGY_*
-     */
-    abstract protected static function getStrategy(): string;
+    abstract protected static function getStrategy(): Strategy;
 
     abstract protected static function dump(Config $config): void;
 
@@ -86,11 +84,11 @@ abstract class TestAbstract extends TestCase
             "$cwd/tests/Acme/PSR4/MissingParent.php",
         ];
 
-        if ($strategy != Config::STRATEGY_REFERENCE) {
+        if ($strategy !== Strategy::Reference) {
             $exclude[] = "$cwd/tests/Acme81/PSR4/Presentation/NestedUserSample.php";
         }
 
-        if (PHP_VERSION_ID < 80500 || $strategy != Config::STRATEGY_REFERENCE) {
+        if (PHP_VERSION_ID < 80500 || $strategy !== Strategy::Reference) {
             $exclude[] = "$cwd/tests/Acme85";
         }
 
@@ -378,7 +376,7 @@ abstract class TestAbstract extends TestCase
 
     public function testNestedObjects(): void
     {
-        if (static::getStrategy() != Config::STRATEGY_REFERENCE) {
+        if (static::getStrategy() !== Strategy::Reference) {
             $this->markTestSkipped();
         }
 
@@ -395,7 +393,7 @@ abstract class TestAbstract extends TestCase
     #[RequiresPhp(">= 8.5.0")]
     public function testClosureInConstant(): void
     {
-        if (static::getStrategy() != Config::STRATEGY_REFERENCE) {
+        if (static::getStrategy() !== Strategy::Reference) {
             $this->markTestSkipped();
         }
 

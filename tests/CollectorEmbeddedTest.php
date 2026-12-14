@@ -4,16 +4,17 @@ namespace tests\olvlvl\ComposerAttributeCollector;
 
 use olvlvl\ComposerAttributeCollector\Collector;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Strategy;
 
 /**
- * Test {@link Collector} with {@link Config::STRATEGY_EMBEDDED}.
+ * Test {@link Collector} with {@link Strategy::Embedded}.
  */
 final class CollectorEmbeddedTest extends TestAbstract
 {
     #[\Override]
-    protected static function getStrategy(): string
+    protected static function getStrategy(): Strategy
     {
-        return Config::STRATEGY_EMBEDDED;
+        return Strategy::Embedded;
     }
 
     #[\Override]

@@ -1,5 +1,6 @@
 # $schema: https://phpstan.olvlvl.com/schema.json
 parameters:
+  phpVersion: 80400
   bootstrapFiles:
     - tests/bootstrap.php
   level: max

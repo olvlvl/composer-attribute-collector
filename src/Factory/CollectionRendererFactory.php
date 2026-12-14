@@ -6,6 +6,7 @@ use olvlvl\ComposerAttributeCollector\CollectionRenderer;
 use olvlvl\ComposerAttributeCollector\CollectionRenderer\EmbeddedCollectionRenderer;
 use olvlvl\ComposerAttributeCollector\CollectionRenderer\ReferenceCollectionRenderer;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Strategy;
 
 /**
  * @internal
@@ -19,8 +20,9 @@ final class CollectionRendererFactory
      */
     public static function from(Config $config): string
     {
-        return $config->strategy === Config::STRATEGY_EMBEDDED
-            ? EmbeddedCollectionRenderer::class
-            : ReferenceCollectionRenderer::class;
+        return match ($config->strategy) {
+            Strategy::Embedded => EmbeddedCollectionRenderer::class,
+            Strategy::Reference => ReferenceCollectionRenderer::class,
+        };
     }
 }

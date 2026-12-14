@@ -65,15 +65,10 @@ final readonly class EmbeddedCollection implements Collection
      */
     private static function createClassAttribute(string $attribute, array $arguments, string $class): object
     {
-        try {
-            $a = new $attribute(...$arguments);
-            return new TargetClass($a, $class);
-        } catch (Throwable $e) {
-            throw new RuntimeException(
-                "An error occurred while instantiating attribute $attribute on class $class",
-                previous: $e,
-            );
-        }
+        return new TargetClass(
+            self::instantiateAttribute($attribute, $arguments, "class $class"),
+            $class,
+        );
     }
 
     /**
@@ -104,15 +99,11 @@ final readonly class EmbeddedCollection implements Collection
         string $class,
         string $method,
     ): object {
-        try {
-            $a = new $attribute(...$arguments);
-            return new TargetMethod($a, $class, $method);
-        } catch (Throwable $e) {
-            throw new RuntimeException(
-                "An error occurred while instantiating attribute $attribute on method $class::$method",
-                previous: $e,
-            );
-        }
+        return new TargetMethod(
+            self::instantiateAttribute($attribute, $arguments, "method $class::$method"),
+            $class,
+            $method,
+        );
     }
 
     /**
@@ -145,15 +136,12 @@ final readonly class EmbeddedCollection implements Collection
         string $method,
         string $parameter,
     ): object {
-        try {
-            $a = new $attribute(...$arguments);
-            return new TargetParameter($a, $class, $method, $parameter);
-        } catch (Throwable $e) {
-            throw new RuntimeException(
-                "An error occurred while instantiating attribute $attribute on parameter $class::$method($parameter)",
-                previous: $e,
-            );
-        }
+        return new TargetParameter(
+            self::instantiateAttribute($attribute, $arguments, "parameter $class::$method($parameter)"),
+            $class,
+            $method,
+            $parameter,
+        );
     }
 
     /**
@@ -184,12 +172,28 @@ final readonly class EmbeddedCollection implements Collection
         string $class,
         string $property,
     ): object {
+        return new TargetProperty(
+            self::instantiateAttribute($attribute, $arguments, "property $class::$property"),
+            $class,
+            $property,
+        );
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $attribute
+     * @param array<mixed> $arguments The attribute arguments
+     *
+     * @return T
+     */
+    private static function instantiateAttribute(string $attribute, array $arguments, string $target): object
+    {
         try {
-            $a = new $attribute(...$arguments);
-            return new TargetProperty($a, $class, $property);
+            return new $attribute(...$arguments);
         } catch (Throwable $e) {
             throw new RuntimeException(
-                "An error occurred while instantiating attribute $attribute on property $class::$property",
+                "An error occurred while instantiating attribute $attribute on $target",
                 previous: $e,
             );
         }

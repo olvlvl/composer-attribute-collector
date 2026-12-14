@@ -6,6 +6,7 @@ use olvlvl\ComposerAttributeCollector\Config;
 use olvlvl\ComposerAttributeCollector\Datastore\FileDatastore;
 use olvlvl\ComposerAttributeCollector\Datastore\RuntimeDatastore;
 use olvlvl\ComposerAttributeCollector\Factory\DatastoreFactory;
+use olvlvl\ComposerAttributeCollector\Strategy;
 use PHPUnit\Framework\TestCase;
 use tests\olvlvl\ComposerAttributeCollector\FakeLogger;
 
@@ -38,7 +39,7 @@ final class DatastoreFactoryTest extends TestCase
             exclude: [],
             useCache: $useCache,
             isDebug: false,
-            strategy: Config::STRATEGY_EMBEDDED,
+            strategy: Strategy::Embedded,
         );
     }
 }

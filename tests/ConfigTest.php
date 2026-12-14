@@ -6,6 +6,7 @@ use Composer\Package\RootPackageInterface;
 use Composer\PartialComposer;
 use Composer\Util\Platform;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Strategy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -26,7 +27,7 @@ final class ConfigTest extends TestCase
                     'tests/Acme/PSR4/IncompatibleSignature.php',
                     '{vendor}/vendor1/package1/file.php',
                 ],
-                Config::EXTRA_STRATEGY => Config::STRATEGY_EMBEDDED,
+                Config::EXTRA_STRATEGY => Strategy::Embedded->value,
             ]
         ];
 
@@ -60,7 +61,7 @@ final class ConfigTest extends TestCase
             ],
             useCache: false,
             isDebug: false,
-            strategy: Config::STRATEGY_EMBEDDED,
+            strategy: Strategy::Embedded,
         );
 
         $actual = Config::from($composer);

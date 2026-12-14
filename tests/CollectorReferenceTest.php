@@ -4,16 +4,17 @@ namespace tests\olvlvl\ComposerAttributeCollector;
 
 use olvlvl\ComposerAttributeCollector\Collector;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Strategy;
 
 /**
- * Test {@link Collector} with {@link Config::STRATEGY_REFERENCE}.
+ * Test {@link Collector} with {@link Strategy::Reference}.
  */
 final class CollectorReferenceTest extends TestAbstract
 {
     #[\Override]
-    protected static function getStrategy(): string
+    protected static function getStrategy(): Strategy
     {
-        return Config::STRATEGY_REFERENCE;
+        return Strategy::Reference;
     }
 
     #[\Override]

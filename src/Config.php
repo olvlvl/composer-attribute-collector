@@ -13,7 +13,6 @@ use RuntimeException;
 use function dirname;
 use function filter_var;
 use function implode;
-use function in_array;
 use function is_string;
 use function preg_quote;
 use function realpath;
@@ -34,17 +33,6 @@ final readonly class Config
     public const string EXTRA_INCLUDE = 'include';
     public const string EXTRA_EXCLUDE = 'exclude';
     public const string EXTRA_STRATEGY = 'strategy';
-    /**
-     * Use {@link self::STRATEGY_REFERENCE} to generate a reference representation of the collected attributes.
-     * Getting attributes this way ensures maximum compatibility, but requires reflection.
-     */
-    public const string STRATEGY_REFERENCE = 'reference';
-    /**
-     * Use {@link self::STRATEGY_EMBEDDED} to generate an embedded representation of the collected attributes,
-     * with their arguments. Getting attributes this way requires no reflection, but fails with closure in constant
-     * expressions.
-     */
-    public const string STRATEGY_EMBEDDED = 'embedded';
     public const string ENV_USE_CACHE = 'COMPOSER_ATTRIBUTE_COLLECTOR_USE_CACHE';
     public const string FILENAME = 'attributes.php';
 
@@ -77,14 +65,11 @@ final readonly class Config
         );
         $exclude = self::expandPaths($extra[self::EXTRA_EXCLUDE] ?? [], $vendorDir, $rootDir);
 
-        $strategy = $extra[self::EXTRA_STRATEGY] ?? self::STRATEGY_EMBEDDED;
-
-        if (!in_array($strategy, [ self::STRATEGY_REFERENCE, self::STRATEGY_EMBEDDED ], true)) {
-            throw new InvalidArgumentException(
-                "Invalid strategy '$strategy', expected '" . self::STRATEGY_REFERENCE
-                . "' or '" . self::STRATEGY_EMBEDDED . "'",
-            );
-        }
+        $strategyValue = $extra[self::EXTRA_STRATEGY] ?? Strategy::Embedded->value;
+        $strategy = Strategy::tryFrom($strategyValue) ?? throw new InvalidArgumentException(
+            "Invalid strategy '$strategyValue', expected '" . Strategy::Reference->value
+            . "' or '" . Strategy::Embedded->value . "'",
+        );
 
         $useCache = filter_var(Platform::getEnv(self::ENV_USE_CACHE), FILTER_VALIDATE_BOOL);
 
@@ -152,7 +137,7 @@ final readonly class Config
      *     Whether a cache should be used during the process.
      * @param bool $isDebug
      *     Whether debug messages should be logged.
-     * @param string $strategy
+     * @param Strategy $strategy
      *     The strategy for the attribute collection rendering
      */
     public function __construct(
@@ -162,7 +147,7 @@ final readonly class Config
         public array $exclude,
         public bool $useCache,
         public bool $isDebug,
-        public string $strategy = self::STRATEGY_EMBEDDED,
+        public Strategy $strategy = Strategy::Embedded,
     ) {
         $this->excludeRegExp = count($exclude) ? self::compileExclude($this->exclude) : null;
     }

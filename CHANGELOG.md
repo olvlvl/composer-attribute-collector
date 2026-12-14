@@ -23,6 +23,8 @@ None
 
 - Bump `Plugin::VERSION_MAJOR` to `4`.
 - Adopt PHP 8.3/8.4 features (`#[\Override]`, typed class constants, `array_all()`, `array_any()`, `array_find()`, unparenthesized `new Class()->method()`).
+- Replace `Config::STRATEGY_*` constants with `Strategy` backed enum.
+- Deduplicate attribute instantiation in `EmbeddedCollection`.
 - Update `Dockerfile` default `PHP_TAG` to `8.4-cli-trixie`.
 
 
