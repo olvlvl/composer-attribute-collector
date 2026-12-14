@@ -32,6 +32,7 @@ final class InvalidAttributeTest extends TestCase
         $filepath = "$vendorDir/attributes.php";
         $exclude = [
             "$cwd/tests/Acme/PSR4/IncompatibleSignature.php",
+            "$cwd/tests/Acme81/PSR4/Presentation/NestedUserSample.php",
             "$cwd/tests/Acme85",
         ];
 

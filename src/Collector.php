@@ -5,9 +5,17 @@ namespace olvlvl\ComposerAttributeCollector;
 use olvlvl\ComposerAttributeCollector\Factory\CollectionRendererFactory;
 use olvlvl\ComposerAttributeCollector\Factory\DatastoreFactory;
 use olvlvl\ComposerAttributeCollector\Factory\FilterFactory;
+use RuntimeException;
 
+use function chmod;
+use function dirname;
 use function file_put_contents;
+use function is_file;
 use function microtime;
+use function rename;
+use function tempnam;
+use function umask;
+use function unlink;
 
 /**
  * Orchestrates the collection of the attributes and the generation of the 'attributes.php' file.
@@ -112,7 +120,28 @@ final readonly class Collector
 
         $code = $renderer::render($collection);
 
-        file_put_contents($this->config->attributesFile, $code);
+        $target = $this->config->attributesFile;
+        $tmpFile = tempnam(dirname($target), 'attributes-');
+
+        if ($tmpFile === false) {
+            throw new RuntimeException("Unable to create temporary file for $target");
+        }
+
+        try {
+            if (file_put_contents($tmpFile, $code) === false) {
+                throw new RuntimeException("Unable to write attributes file $tmpFile");
+            }
+
+            chmod($tmpFile, 0666 & ~umask());
+
+            if (!rename($tmpFile, $target)) {
+                throw new RuntimeException("Unable to move $tmpFile to $target");
+            }
+        } finally {
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
 
         $this->logElapsed('rendering code', $start);
     }

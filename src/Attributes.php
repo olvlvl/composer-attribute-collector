@@ -108,7 +108,12 @@ final class Attributes
     }
 
     /**
-     * @param callable(class-string $attribute, class-string $class, string $property, string $method):bool $predicate
+     * @param callable(
+     *     class-string $attribute,
+     *     class-string $class,
+     *     non-empty-string $method,
+     *     non-empty-string $parameter
+     * ):bool $predicate
      *
      * @return array<TargetParameter<object>>
      */

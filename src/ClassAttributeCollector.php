@@ -113,7 +113,9 @@ readonly class ClassAttributeCollector
     {
         static $ignored = [
             \AllowDynamicProperties::class => true,
+            \DelayedTargetValidation::class => true,
             \Deprecated::class => true,
+            \NoDiscard::class => true,
             \Override::class => true,
             \ReturnTypeWillChange::class => true,
             \SensitiveParameter::class => true,

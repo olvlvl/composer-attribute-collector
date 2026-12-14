@@ -23,9 +23,14 @@ class MemoizeClassMapGenerator
     private const string KEY = 'classmap';
 
     /**
-     * @var array<non-empty-string, array{ array<class-string, non-empty-string>, array<non-empty-string, int> }>
+     * @var array<non-empty-string, array{
+     *     array<class-string, non-empty-string>,
+     *     array<non-empty-string, int>,
+     *     2?: non-empty-string|null
+     * }>
      *     Where _key_ is a directory or file path and _value_ an array
-     *     where `0` is a class map, and `1` is a map of file paths to their mtimes.
+     *     where `0` is a class map, `1` is a map of file paths to their mtimes,
+     *     and `2` is the excluded regex used during the scan.
      */
     private array $state;
 
@@ -81,9 +86,11 @@ class MemoizeClassMapGenerator
     public function scanPaths(string $path, ?string $excluded = null): void
     {
         $this->paths[$path] = true;
-        [ , $cachedFileMtimes ] = $this->state[$path] ?? [ [], [] ];
+        $entry = $this->state[$path] ?? [ [], [], null ];
+        [ , $cachedFileMtimes ] = $entry;
+        $cachedExcluded = $entry[2] ?? null;
 
-        if ($this->shouldUpdate($path, $cachedFileMtimes)) {
+        if ($cachedExcluded !== $excluded || $this->shouldUpdate($path, $cachedFileMtimes)) {
             $inner = new ClassMapGenerator();
             $inner->avoidDuplicateScans();
             $inner->scanPaths($path, $excluded);
@@ -96,7 +103,7 @@ class MemoizeClassMapGenerator
                 $fileMtimes[$filepath] = $mtime;
             }
 
-            $this->state[$path] = [ $map, $fileMtimes ];
+            $this->state[$path] = [ $map, $fileMtimes, $excluded ];
         }
     }
 

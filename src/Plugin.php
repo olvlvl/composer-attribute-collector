@@ -87,16 +87,14 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         $io = $event->getIO();
         $config = Config::from($composer, isDebug: $io->isDebug());
 
-        require_once $config->vendorDir . "/autoload.php";
-
         $io->write('<info>Generating attributes file</info>');
         $start = microtime(true);
-        self::dump($config);
+        self::dump($config, $io);
         $elapsed = ElapsedTime::render($start);
         $io->write("<info>Generated attributes file in $elapsed</info>");
     }
 
-    public static function dump(Config $config): void
+    public static function dump(Config $config, ?IOInterface $io = null): void
     {
         $collector = __DIR__ . '/../collector.php';
         $tmpFile = tempnam(sys_get_temp_dir(), 'composer-attribute-collector-');
@@ -106,9 +104,24 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         file_put_contents($tmpFile, serialize($config));
 
         try {
-            $process = new Process([ PHP_BINARY, $collector, $tmpFile ]);
-            $process->mustRun(function (string $type, string $line): void {
-                print($line);
+            $process = new Process([
+                PHP_BINARY,
+                $collector,
+                $tmpFile,
+                $config->vendorDir . DIRECTORY_SEPARATOR . 'autoload.php',
+            ]);
+            $process->setTimeout(null);
+            $process->mustRun(function (string $type, string $line) use ($io): void {
+                if ($io === null) {
+                    print($line);
+                    return;
+                }
+
+                if ($type === Process::ERR) {
+                    $io->writeError($line, newline: false);
+                } else {
+                    $io->write($line, newline: false);
+                }
             });
         } finally {
             unlink($tmpFile);

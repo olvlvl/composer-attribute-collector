@@ -6,6 +6,7 @@ use Composer\Package\RootPackageInterface;
 use Composer\PartialComposer;
 use Composer\Util\Platform;
 use olvlvl\ComposerAttributeCollector\Config;
+use olvlvl\ComposerAttributeCollector\Plugin;
 use olvlvl\ComposerAttributeCollector\Strategy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,7 @@ final class ConfigTest extends TestCase
             useCache: false,
             isDebug: false,
             strategy: Strategy::Embedded,
+            cacheDir: "$cwd/" . Plugin::CACHE_DIR,
         );
 
         $actual = Config::from($composer);
@@ -119,10 +121,14 @@ final class ConfigTest extends TestCase
                 ],
                 'psr-4' => [
                     'Acme/PSR4' => 'src/psr-4',
+                    'Acme/Multi' => [ 'src/multi-a', 'src/multi-b' ],
                 ],
                 'files' => [
                     './src/files'
-                ]
+                ],
+                'exclude-from-classmap' => [
+                    'src/excluded/**',
+                ],
             ]);
 
         $cwd = Platform::getCwd();
@@ -145,11 +151,14 @@ final class ConfigTest extends TestCase
                 "$cwd/src/bootstrap.php",
                 "$cwd/src/psr-0",
                 "$cwd/src/psr-4",
+                "$cwd/src/multi-a",
+                "$cwd/src/multi-b",
                 "$cwd/src/files",
             ],
             exclude: [],
             useCache: false,
             isDebug: false,
+            cacheDir: "$cwd/" . Plugin::CACHE_DIR,
         );
 
         $actual = Config::from($composer);

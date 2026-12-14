@@ -114,6 +114,23 @@ final class MemoizeClassMapGeneratorTest extends TestCase
         $this->assertEmpty($map);
     }
 
+    public function testMemoizeDetectsExcludedChange(): void
+    {
+        self::write("a.php", "<?php\nclass ExcludedA {}");
+        self::write("modification.php", "<?php\nclass ExcludedB {}");
+
+        $map = $this->map(self::DIR);
+        $this->assertEquals([
+            'ExcludedA' => self::DIR . 'a.php',
+            'ExcludedB' => self::DIR . 'modification.php',
+        ], $map);
+
+        $map = $this->map(self::DIR, '{a\.php$}');
+        $this->assertEquals([
+            'ExcludedB' => self::DIR . 'modification.php',
+        ], $map);
+    }
+
     private static function write(string $name, string $data): void
     {
         static $offset = 0;
@@ -130,10 +147,11 @@ final class MemoizeClassMapGeneratorTest extends TestCase
 
     /**
      * @param non-empty-string $path
+     * @param non-empty-string|null $excluded
      *
      * @return array<class-string, non-empty-string>
      */
-    private static function map(string $path): array
+    private static function map(string $path, ?string $excluded = null): array
     {
         $log = new FakeLogger();
         $generator = new MemoizeClassMapGenerator(
@@ -141,7 +159,7 @@ final class MemoizeClassMapGeneratorTest extends TestCase
             $log,
         );
 
-        $generator->scanPaths($path);
+        $generator->scanPaths($path, $excluded);
 
         return $generator->getMap();
     }

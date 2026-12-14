@@ -26,6 +26,12 @@ None
 - Replace `Config::STRATEGY_*` constants with `Strategy` backed enum.
 - Deduplicate attribute instantiation in `EmbeddedCollection`.
 - Update `Dockerfile` default `PHP_TAG` to `8.4-cli-trixie`.
+- Fix `Config::resolveInclude()` for multi-path PSR-4/PSR-0 entries and `exclude-from-classmap`.
+- Fail fast in `EmbeddedCollectionRenderer` on non-exportable objects (missing `__set_state()`).
+- Pass resolved autoloader path and cache directory to `collector.php` and route subprocess output through `IOInterface` without a 60s timeout.
+- Fix cache invalidation in `MemoizeClassMapFilter`, `MemoizeAttributeCollector`, and `MemoizeClassMapGenerator`.
+- Write `attributes.php` atomically via temporary file and `rename()`.
+- Ignore PHP 8.5 `#[\NoDiscard]` and `#[\DelayedTargetValidation]` attributes, and remove `ContentFilter` `#[Attribute]` regex false positives.
 
 
 

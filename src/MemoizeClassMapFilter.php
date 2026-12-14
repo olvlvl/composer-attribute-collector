@@ -7,7 +7,6 @@ use Closure;
 use function array_filter;
 use function filemtime;
 use function is_int;
-use function time;
 
 use const ARRAY_FILTER_USE_KEY;
 
@@ -19,7 +18,7 @@ class MemoizeClassMapFilter
     private const string KEY = 'filtered';
 
     /**
-     * @var array<non-empty-string, array{ int, bool }>
+     * @var array<class-string, array{ int, bool }>
      */
     private array $state;
 
@@ -41,26 +40,26 @@ class MemoizeClassMapFilter
     public function filter(array $classMap, Closure $filter): array
     {
         $filtered = [];
-        $paths = [];
+        $classes = [];
 
         foreach ($classMap as $class => $pathname) {
-            $paths[$pathname] = true;
-            [ $timestamp, $keep ] = $this->state[$pathname] ?? [ 0, false ];
+            $classes[$class] = true;
+            [ $timestamp, $keep ] = $this->state[$class] ?? [ 0, false ];
 
             $mtime = filemtime($pathname);
 
             assert(is_int($mtime));
 
-            if ($timestamp < $mtime) {
+            if ($timestamp !== $mtime) {
                 if ($timestamp) {
                     $diff = $mtime - $timestamp;
-                    $this->io->debug("Refresh filtered file '$pathname' ($diff sec ago)");
+                    $this->io->debug("Refresh filtered class '$class' in '$pathname' ($diff sec)");
                 } else {
-                    $this->io->debug("Filter '$pathname'");
+                    $this->io->debug("Filter '$class' in '$pathname'");
                 }
 
                 $keep = $filter($class, $pathname);
-                $this->state[$pathname] = [ time(), $keep ];
+                $this->state[$class] = [ $mtime, $keep ];
             }
 
             if ($keep) {
@@ -69,11 +68,11 @@ class MemoizeClassMapFilter
         }
 
         /**
-         * Paths might have been removed, we need to filter entries according to the paths found.
+         * Classes might have been removed, we need to filter entries according to the classes found.
          */
         $this->state = array_filter(
             $this->state,
-            static fn(string $k): bool => $paths[$k] ?? false,
+            static fn(string $k): bool => $classes[$k] ?? false,
             ARRAY_FILTER_USE_KEY
         );
 

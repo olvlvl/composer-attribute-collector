@@ -33,7 +33,7 @@ final class FilterFactoryTest extends TestCase
         return [
             [ $articleControllerFile, ArticleController::class, true ],
             [ __DIR__ . '/../Acme/PSR4/EventA.php', EventA::class, false ],
-            [ __DIR__ . '/../Acme/Attribute/Route.php', Route::class, false ],
+            [ __DIR__ . '/../Acme/Attribute/Route.php', Route::class, true ],
             [ $articleControllerFile, 'NonExistentClass', false ],
         ];
     }

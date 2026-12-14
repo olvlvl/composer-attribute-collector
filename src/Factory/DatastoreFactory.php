@@ -28,8 +28,10 @@ final class DatastoreFactory
             return new RuntimeDatastore();
         }
 
-        $basePath = getcwd() ?: throw new RuntimeException('Unable to locate base path');
+        $cacheDir = $config->cacheDir
+            ?? (getcwd() ?: throw new RuntimeException('Unable to locate base path'))
+                . DIRECTORY_SEPARATOR . Plugin::CACHE_DIR;
 
-        return new FileDatastore($basePath . DIRECTORY_SEPARATOR . Plugin::CACHE_DIR, $log);
+        return new FileDatastore($cacheDir, $log);
     }
 }

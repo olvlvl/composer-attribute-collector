@@ -5,10 +5,16 @@ namespace olvlvl\ComposerAttributeCollector;
 
 use olvlvl\ComposerAttributeCollector\Logger\StdLogger;
 
-require 'vendor/autoload.php';
-
 $configFile = $argv[1]
     ?? throw new \Exception("Configuration file is missing");
+
+$autoloadFile = $argv[2] ?? 'vendor/autoload.php';
+
+if (!is_file($autoloadFile)) {
+    $autoloadFile = 'vendor/autoload.php';
+}
+
+require $autoloadFile;
 
 $serializedConfig = file_get_contents($configFile)
     ?: throw new \Exception("Unable to read configuration file");
@@ -17,6 +23,7 @@ $serializedConfig = file_get_contents($configFile)
 $config = unserialize($serializedConfig, [
     'allowed_classes' => [
         Config::class,
+        Strategy::class,
     ],
 ]);
 

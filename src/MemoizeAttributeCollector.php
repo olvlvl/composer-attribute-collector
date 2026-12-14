@@ -62,10 +62,10 @@ class MemoizeAttributeCollector
             $mtime = filemtime($filepath);
             assert(is_int($mtime));
 
-            if ($timestamp < $mtime) {
+            if ($timestamp !== $mtime) {
                 if ($timestamp) {
                     $diff = $mtime - $timestamp;
-                    $this->log->debug("Refresh attributes of class '$class' in '$filepath' ($diff sec ago)");
+                    $this->log->debug("Refresh attributes of class '$class' in '$filepath' ($diff sec)");
                 } else {
                     $this->log->debug("Collect attributes of class '$class' in '$filepath'");
                 }
@@ -81,6 +81,8 @@ class MemoizeAttributeCollector
                     $this->log->error(
                         "Attribute collection failed for $class: {$e->getMessage()}",
                     );
+                    unset($this->state[$class]);
+                    continue;
                 }
 
                 $this->state[$class] = [

@@ -81,6 +81,7 @@ final readonly class Config
             useCache: $useCache,
             isDebug: $isDebug,
             strategy: $strategy,
+            cacheDir: $rootDir . Plugin::CACHE_DIR,
         );
     }
 
@@ -107,14 +108,20 @@ final readonly class Config
     {
         $include = [];
 
-        foreach ($package->getAutoload() as $paths) {
-            /** @var non-empty-string[] $paths */
-            foreach ($paths as $path) {
-                if (realpath($path) === $attributesFile) {
-                    continue;
-                }
+        foreach ($package->getAutoload() as $type => $entries) {
+            if (!in_array($type, [ 'psr-4', 'psr-0', 'classmap', 'files' ], true)) {
+                continue;
+            }
 
-                $include[] = $path;
+            /** @var array<string|non-empty-string[]> $entries */
+            foreach ($entries as $entry) {
+                foreach ((array) $entry as $path) {
+                    if ($path === '' || realpath($path) === $attributesFile) {
+                        continue;
+                    }
+
+                    $include[] = $path;
+                }
             }
         }
 
@@ -139,6 +146,8 @@ final readonly class Config
      *     Whether debug messages should be logged.
      * @param Strategy $strategy
      *     The strategy for the attribute collection rendering
+     * @param non-empty-string|null $cacheDir
+     *     Absolute path to the cache directory, or null to resolve from cwd.
      */
     public function __construct(
         public string $vendorDir,
@@ -148,6 +157,7 @@ final readonly class Config
         public bool $useCache,
         public bool $isDebug,
         public Strategy $strategy = Strategy::Embedded,
+        public ?string $cacheDir = null,
     ) {
         $this->excludeRegExp = count($exclude) ? self::compileExclude($this->exclude) : null;
     }

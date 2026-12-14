@@ -21,34 +21,6 @@ final class ContentFilterTest extends TestCase
         $this->log = $this->getMockBuilder(Logger::class)->getMock();
     }
 
-    #[DataProvider("provideAttribute")]
-    public function testAttribute(string $case): void
-    {
-        $this->log->expects($this->once())
-            ->method('debug')
-            ->with("Discarding '$case' because it looks like an attribute");
-
-        $actual = $this->sut->filter(
-            __DIR__ . "/ContentFilterCases/$case.php",
-            $case,
-            $this->log
-        );
-
-        $this->assertFalse($actual);
-    }
-
-    public static function provideAttribute(): array
-    {
-        return [
-
-            [ "AttributeFullyQualifiedWithoutArgument" ],
-            [ "AttributeFullyQualifiedWithArgument" ],
-            [ "AttributeImportedWithoutArgument" ],
-            [ "AttributeImportedWithArgument" ],
-
-        ];
-    }
-
     #[DataProvider("provideClass")]
     public function testClass(string $case, bool $expected): void
     {
@@ -71,6 +43,10 @@ final class ContentFilterTest extends TestCase
 
             [ "ClassWithoutAttribute", false ],
             [ "ClassWithAttribute", true ],
+            [ "AttributeFullyQualifiedWithoutArgument", true ],
+            [ "AttributeFullyQualifiedWithArgument", true ],
+            [ "AttributeImportedWithoutArgument", true ],
+            [ "AttributeImportedWithArgument", true ],
 
         ];
     }
