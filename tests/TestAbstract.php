@@ -452,7 +452,7 @@ abstract class TestAbstract extends TestCase
             'list' => [ new Route("/articles", 'GET', 'articles:list') ],
             'show' => [ new Route("/articles/{id}", 'GET', 'articles:show') ],
             'aMethod' => [ new Route("/articles/method/", 'GET', 'articles:method') ],
-        ], $forClass->methodsAttributes);
+        ], $forClass->methodAttributes);
     }
 
     /**

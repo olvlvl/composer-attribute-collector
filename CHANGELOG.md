@@ -18,6 +18,7 @@ None
 
 - Drop support for PHP 8.2 and 8.3.
 - `TransientCollection::$classes`, `$methods`, `$parameters`, and `$properties` now use asymmetric visibility (`public private(set)`).
+- Rename `ForClass::$methodsAttributes` to `ForClass::$methodAttributes`.
 
 ### Other Changes
 

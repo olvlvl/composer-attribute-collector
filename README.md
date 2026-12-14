@@ -81,7 +81,7 @@ foreach (Attributes::filterTargetMethods($predicate) as $target) {
 $attributes = Attributes::forClass(ArticleController::class);
 
 var_dump($attributes->classAttributes);
-var_dump($attributes->methodsAttributes);
+var_dump($attributes->methodAttributes);
 var_dump($attributes->propertyAttributes);
 ```
 

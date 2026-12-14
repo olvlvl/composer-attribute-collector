@@ -276,7 +276,7 @@ final class EmbeddedCollectionTest extends TestCase
             new Index('slug', unique: true),
         ], $actual->classAttributes);
 
-        $this->assertEmpty($actual->methodsAttributes);
+        $this->assertEmpty($actual->methodAttributes);
 
         $this->assertEquals([
             'id' => [
