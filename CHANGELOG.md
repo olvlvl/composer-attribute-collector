@@ -33,6 +33,7 @@ None
 - Fix cache invalidation in `MemoizeClassMapFilter`, `MemoizeAttributeCollector`, and `MemoizeClassMapGenerator`.
 - Write `attributes.php` atomically via temporary file and `rename()`.
 - Ignore PHP 8.5 `#[\NoDiscard]` and `#[\DelayedTargetValidation]` attributes, and remove `ContentFilter` `#[Attribute]` regex false positives.
+- Pass `Config` to `collector.php` as JSON and add `Config::__unserialize()` to avoid `TypeError` when upgrading from v3 (the old in-memory `Plugin` still serializes `Config` with a string `$strategy`).
 
 
 

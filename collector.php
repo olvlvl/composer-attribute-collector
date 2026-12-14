@@ -16,16 +16,24 @@ if (!is_file($autoloadFile)) {
 
 require $autoloadFile;
 
-$serializedConfig = file_get_contents($configFile)
+$rawConfig = file_get_contents($configFile)
     ?: throw new \Exception("Unable to read configuration file");
 
-/** @var Config $config */
-$config = unserialize($serializedConfig, [
-    'allowed_classes' => [
-        Config::class,
-        Strategy::class,
-    ],
-]);
+// During a Composer upgrade from v3, the old in-memory Plugin still passes a PHP-serialized Config
+// while this script runs the newly installed code; fall back to unserialize() for that payload.
+if (str_starts_with($rawConfig, '{')) {
+    /** @var array<string, mixed> $data */
+    $data = json_decode($rawConfig, true, flags: JSON_THROW_ON_ERROR);
+    $config = Config::fromArray($data);
+} else {
+    /** @var Config $config */
+    $config = unserialize($rawConfig, [
+        'allowed_classes' => [
+            Config::class,
+            Strategy::class,
+        ],
+    ]);
+}
 
 $log = new StdLogger($config->isDebug);
 $collector = new Collector($config, $log);

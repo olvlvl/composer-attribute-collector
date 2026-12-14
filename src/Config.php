@@ -8,11 +8,16 @@ use Composer\PartialComposer;
 use Composer\Pcre\Preg;
 use Composer\Util\Platform;
 use InvalidArgumentException;
+use JsonSerializable;
+use Override;
 use RuntimeException;
 
+use function array_filter;
+use function array_values;
 use function dirname;
 use function filter_var;
 use function implode;
+use function is_array;
 use function is_string;
 use function preg_quote;
 use function realpath;
@@ -27,7 +32,7 @@ use const DIRECTORY_SEPARATOR;
 /**
  * @internal
  */
-final readonly class Config
+final readonly class Config implements JsonSerializable
 {
     public const string EXTRA = 'composer-attribute-collector';
     public const string EXTRA_INCLUDE = 'include';
@@ -160,6 +165,100 @@ final readonly class Config
         public ?string $cacheDir = null,
     ) {
         $this->excludeRegExp = count($exclude) ? self::compileExclude($this->exclude) : null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function fromArray(array $data): self
+    {
+        $vendorDir = $data['vendorDir'] ?? null;
+        if (!is_string($vendorDir) || $vendorDir === '') {
+            throw new InvalidArgumentException("Missing or invalid 'vendorDir'");
+        }
+
+        $attributesFile = $data['attributesFile'] ?? null;
+        if (!is_string($attributesFile) || $attributesFile === '') {
+            throw new InvalidArgumentException("Missing or invalid 'attributesFile'");
+        }
+
+        /** @var non-empty-string[] $include */
+        $include = is_array($data['include'] ?? null)
+            ? array_values(array_filter(
+                $data['include'],
+                static fn (mixed $v): bool => is_string($v) && $v !== '',
+            ))
+            : [];
+
+        /** @var non-empty-string[] $exclude */
+        $exclude = is_array($data['exclude'] ?? null)
+            ? array_values(array_filter(
+                $data['exclude'],
+                static fn (mixed $v): bool => is_string($v) && $v !== '',
+            ))
+            : [];
+
+        $strategyValue = $data['strategy'] ?? null;
+        $strategy = match (true) {
+            $strategyValue instanceof Strategy => $strategyValue,
+            is_string($strategyValue) => Strategy::tryFrom($strategyValue) ?? Strategy::Embedded,
+            default => Strategy::Embedded,
+        };
+
+        $cacheDir = $data['cacheDir'] ?? null;
+        if (!is_string($cacheDir) || $cacheDir === '') {
+            $cacheDir = null;
+        }
+
+        return new self(
+            vendorDir: $vendorDir,
+            attributesFile: $attributesFile,
+            include: $include,
+            exclude: $exclude,
+            useCache: (bool) ($data['useCache'] ?? false),
+            isDebug: (bool) ($data['isDebug'] ?? false),
+            strategy: $strategy,
+            cacheDir: $cacheDir,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    public function jsonSerialize(): array
+    {
+        return [
+            'vendorDir' => $this->vendorDir,
+            'attributesFile' => $this->attributesFile,
+            'include' => $this->include,
+            'exclude' => $this->exclude,
+            'useCache' => $this->useCache,
+            'isDebug' => $this->isDebug,
+            'strategy' => $this->strategy->value,
+            'cacheDir' => $this->cacheDir,
+        ];
+    }
+
+    /**
+     * Supports unserializing payloads from older plugin versions during upgrades
+     * (e.g. v3, where `$strategy` was a string and `$cacheDir` did not exist).
+     *
+     * @param array<string, mixed> $data
+     */
+    public function __unserialize(array $data): void
+    {
+        $config = self::fromArray($data);
+
+        $this->vendorDir = $config->vendorDir;
+        $this->attributesFile = $config->attributesFile;
+        $this->include = $config->include;
+        $this->exclude = $config->exclude;
+        $this->useCache = $config->useCache;
+        $this->isDebug = $config->isDebug;
+        $this->strategy = $config->strategy;
+        $this->cacheDir = $config->cacheDir;
+        $this->excludeRegExp = $config->excludeRegExp;
     }
 
     /**

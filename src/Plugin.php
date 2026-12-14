@@ -12,12 +12,14 @@ use Symfony\Component\Process\Process;
 
 use function file_exists;
 use function file_put_contents;
+use function json_encode;
 use function microtime;
 use function sys_get_temp_dir;
 use function tempnam;
 use function unlink;
 
 use const DIRECTORY_SEPARATOR;
+use const JSON_THROW_ON_ERROR;
 
 /**
  * @internal
@@ -101,7 +103,7 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         if ($tmpFile === false) {
             throw new \RuntimeException('Unable to create temporary file');
         }
-        file_put_contents($tmpFile, serialize($config));
+        file_put_contents($tmpFile, json_encode($config, JSON_THROW_ON_ERROR));
 
         try {
             $process = new Process([

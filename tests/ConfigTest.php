@@ -12,7 +12,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function json_decode;
+use function json_encode;
 use function preg_match;
+use function serialize;
+use function unserialize;
+
+use const JSON_THROW_ON_ERROR;
 
 final class ConfigTest extends TestCase
 {
@@ -202,6 +208,108 @@ final class ConfigTest extends TestCase
         );
 
         $this->assertNull($config->excludeRegExp);
+    }
+
+    public function testJsonRoundTrip(): void
+    {
+        $expected = new Config(
+            vendorDir: '/app/vendor',
+            attributesFile: '/app/vendor/attributes.php',
+            include: [ '/app/lib', '/app/tests/Acme/Discovery' ],
+            exclude: [ '/app/lib/Excluded' ],
+            useCache: true,
+            isDebug: true,
+            strategy: Strategy::Reference,
+            cacheDir: '/app/' . Plugin::CACHE_DIR,
+        );
+
+        $json = json_encode($expected, JSON_THROW_ON_ERROR);
+        /** @var array<string, mixed> $decoded */
+        $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        $actual = Config::fromArray($decoded);
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public function testFromArrayIgnoresUnknownKeysAndDefaultsMissingOnes(): void
+    {
+        $actual = Config::fromArray([
+            'vendorDir' => '/app/vendor',
+            'attributesFile' => '/app/vendor/attributes.php',
+            'include' => [ '/app/src' ],
+            'futureOption' => 'ignored',
+        ]);
+
+        $expected = new Config(
+            vendorDir: '/app/vendor',
+            attributesFile: '/app/vendor/attributes.php',
+            include: [ '/app/src' ],
+            exclude: [],
+            useCache: false,
+            isDebug: false,
+            strategy: Strategy::Embedded,
+            cacheDir: null,
+        );
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public function testUnserializeLegacyV3Payload(): void
+    {
+        $legacyPayload = 'O:40:"olvlvl\\ComposerAttributeCollector\\Config":8:{'
+            . 's:13:"excludeRegExp";N;'
+            . 's:9:"vendorDir";s:11:"/app/vendor";'
+            . 's:14:"attributesFile";s:26:"/app/vendor/attributes.php";'
+            . 's:7:"include";a:2:{i:0;s:8:"/app/lib";i:1;s:25:"/app/tests/Acme/Discovery";}'
+            . 's:7:"exclude";a:0:{}'
+            . 's:8:"useCache";b:0;'
+            . 's:7:"isDebug";b:0;'
+            . 's:8:"strategy";s:8:"embedded";'
+            . '}';
+
+        $actual = unserialize($legacyPayload, [
+            'allowed_classes' => [
+                Config::class,
+                Strategy::class,
+            ],
+        ]);
+
+        $expected = new Config(
+            vendorDir: '/app/vendor',
+            attributesFile: '/app/vendor/attributes.php',
+            include: [ '/app/lib', '/app/tests/Acme/Discovery' ],
+            exclude: [],
+            useCache: false,
+            isDebug: false,
+            strategy: Strategy::Embedded,
+            cacheDir: null,
+        );
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public function testUnserializeCurrentPayload(): void
+    {
+        $expected = new Config(
+            vendorDir: '/app/vendor',
+            attributesFile: '/app/vendor/attributes.php',
+            include: [ '/app/lib' ],
+            exclude: [ '/app/lib/Excluded' ],
+            useCache: true,
+            isDebug: false,
+            strategy: Strategy::Reference,
+            cacheDir: '/app/.composer-attribute-collector',
+        );
+
+        $serialized = serialize($expected);
+        $actual = unserialize($serialized, [
+            'allowed_classes' => [
+                Config::class,
+                Strategy::class,
+            ],
+        ]);
+
+        $this->assertEquals($expected, $actual);
     }
 
     /**
