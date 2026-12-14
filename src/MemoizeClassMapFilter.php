@@ -16,7 +16,7 @@ use const ARRAY_FILTER_USE_KEY;
  */
 class MemoizeClassMapFilter
 {
-    private const KEY = 'filtered';
+    private const string KEY = 'filtered';
 
     /**
      * @var array<non-empty-string, array{ int, bool }>

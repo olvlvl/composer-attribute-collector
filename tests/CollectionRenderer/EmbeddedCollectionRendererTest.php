@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 final class EmbeddedCollectionRendererTest extends TestCase
 {
-    #[RequiresPhp(">= 8.5")]
+    #[RequiresPhp(">= 8.5.0")]
     public function testShouldFailOnClosureAsArgument()
     {
         $collector = new TransientCollection();

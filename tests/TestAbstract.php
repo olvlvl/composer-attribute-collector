@@ -392,7 +392,7 @@ abstract class TestAbstract extends TestCase
         $this->assertInstanceOf(\Acme81\Attribute\SampleNested::class, $attribute);
     }
 
-    #[RequiresPhp(">= 8.5")]
+    #[RequiresPhp(">= 8.5.0")]
     public function testClosureInConstant(): void
     {
         if (static::getStrategy() != Config::STRATEGY_REFERENCE) {

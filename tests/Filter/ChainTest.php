@@ -17,13 +17,13 @@ use tests\olvlvl\ComposerAttributeCollector\FakeLogger;
 
 final class ChainTest extends TestCase
 {
-    private const FILEPATH = "vendor/symfony/cache/Traits/RedisCluster5Proxy.php";
-    private const CLASSNAME = "RedisCluster5Proxy";
+    private const string FILEPATH = "vendor/symfony/cache/Traits/RedisCluster5Proxy.php";
+    private const string CLASSNAME = "RedisCluster5Proxy";
 
     private Logger $log;
-    private Filter|MockObject $ok;
-    private Filter|MockObject $ko;
-    private Filter|MockObject $no;
+    private Filter $ok;
+    private Filter $ko;
+    private Filter&MockObject $no;
 
     protected function setUp(): void
     {
@@ -31,14 +31,27 @@ final class ChainTest extends TestCase
 
         $this->log = new FakeLogger();
 
-        $ok = $this->ok = $this->getMockBuilder(Filter::class)->getMock();
-        $ok->method('filter')->with(self::FILEPATH, self::CLASSNAME, $this->log)->willReturn(true);
+        $this->ok = $this->createFilterStub(true);
+        $this->ko = $this->createFilterStub(false);
 
-        $ko = $this->ko = $this->getMockBuilder(Filter::class)->getMock();
-        $ko->method('filter')->with(self::FILEPATH, self::CLASSNAME, $this->log)->willReturn(false);
+        $no = $this->no = $this->createMock(Filter::class);
+        $no->expects($this->never())->method('filter');
+    }
 
-        $no = $this->no = $this->getMockBuilder(Filter::class)->getMock();
-        $no->expects($this->never())->method('filter')->with(self::FILEPATH, self::CLASSNAME, $this->log);
+    private function createFilterStub(bool $result): Filter
+    {
+        $stub = $this->createStub(Filter::class);
+        $stub->method('filter')->willReturnCallback(
+            function (string $filepath, string $class, Logger $log) use ($result): bool {
+                $this->assertSame(self::FILEPATH, $filepath);
+                $this->assertSame(self::CLASSNAME, $class);
+                $this->assertSame($this->log, $log);
+
+                return $result;
+            }
+        );
+
+        return $stub;
     }
 
     public function testFilter_OkIfNoFalse()

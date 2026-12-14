@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v4.0.0
+
+### New Requirements
+
+- Bump PHP requirement from 8.2 to 8.4.
+
+### New features
+
+None
+
+### Deprecated Features
+
+None
+
+### Backward Incompatible Changes
+
+- Drop support for PHP 8.2 and 8.3.
+- `TransientCollection::$classes`, `$methods`, `$parameters`, and `$properties` now use asymmetric visibility (`public private(set)`).
+
+### Other Changes
+
+- Bump `Plugin::VERSION_MAJOR` to `4`.
+- Adopt PHP 8.3/8.4 features (`#[\Override]`, typed class constants, `array_all()`, `array_any()`, `array_find()`, unparenthesized `new Class()->method()`).
+- Update `Dockerfile` default `PHP_TAG` to `8.4-cli-trixie`.
+
+
+
 ## v3.0.2
 
 ### New Requirements

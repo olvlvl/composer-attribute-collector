@@ -8,7 +8,10 @@ use olvlvl\ComposerAttributeCollector\TransientTargetClass;
 use olvlvl\ComposerAttributeCollector\TransientTargetMethod;
 use olvlvl\ComposerAttributeCollector\TransientTargetParameter;
 use olvlvl\ComposerAttributeCollector\TransientTargetProperty;
+use Override;
 
+use function array_any;
+use function is_array;
 use function var_export;
 
 /**
@@ -18,6 +21,7 @@ use function var_export;
  */
 final class EmbeddedCollectionRenderer implements CollectionRenderer
 {
+    #[Override]
     public static function render(TransientCollection $collector): string
     {
         $targetClassesCode = self::targetsToCode($collector->classes);
@@ -101,13 +105,23 @@ final class EmbeddedCollectionRenderer implements CollectionRenderer
      */
     private static function assertExportable(array $arguments): void
     {
-        foreach ($arguments as $argument) {
-            if ($argument instanceof \Closure) {
-                throw new \InvalidArgumentException(
-                    "PHP 8.5 Closures in constant expressions are not supported by the 'embedded' strategy, use 'reference' instead." .
-                    " Please, check the README."
-                );
-            }
+        if (self::containsClosure($arguments)) {
+            throw new \InvalidArgumentException(
+                "PHP 8.5 Closures in constant expressions are not supported by the 'embedded' strategy, use 'reference' instead." .
+                " Please, check the README."
+            );
         }
+    }
+
+    /**
+     * @param array<mixed> $arguments
+     */
+    private static function containsClosure(array $arguments): bool
+    {
+        return array_any(
+            $arguments,
+            static fn(mixed $argument): bool => $argument instanceof \Closure
+                || (is_array($argument) && self::containsClosure($argument)),
+        );
     }
 }

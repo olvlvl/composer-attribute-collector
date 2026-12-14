@@ -8,6 +8,7 @@ use olvlvl\ComposerAttributeCollector\TransientTargetClass;
 use olvlvl\ComposerAttributeCollector\TransientTargetMethod;
 use olvlvl\ComposerAttributeCollector\TransientTargetParameter;
 use olvlvl\ComposerAttributeCollector\TransientTargetProperty;
+use Override;
 
 use function in_array;
 
@@ -18,6 +19,7 @@ use function in_array;
  */
 final class ReferenceCollectionRenderer implements CollectionRenderer
 {
+    #[Override]
     public static function render(TransientCollection $collector): string
     {
         $targetClassesCode = self::targetsToCode($collector->classes);

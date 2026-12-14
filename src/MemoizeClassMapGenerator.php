@@ -20,7 +20,7 @@ use const ARRAY_FILTER_USE_KEY;
  */
 class MemoizeClassMapGenerator
 {
-    private const KEY = 'classmap';
+    private const string KEY = 'classmap';
 
     /**
      * @var array<non-empty-string, array{ array<class-string, non-empty-string>, array<non-empty-string, int> }>

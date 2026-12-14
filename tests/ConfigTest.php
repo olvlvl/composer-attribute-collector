@@ -30,7 +30,7 @@ final class ConfigTest extends TestCase
             ]
         ];
 
-        $package = $this->createMock(RootPackageInterface::class);
+        $package = $this->createStub(RootPackageInterface::class);
         $package
             ->method('getExtra')
             ->willReturn($extra);
@@ -38,6 +38,7 @@ final class ConfigTest extends TestCase
         $cwd = Platform::getCwd();
         $config = $this->createMock(\Composer\Config::class);
         $config
+            ->expects($this->once())
             ->method('get')
             ->with('vendor-dir')
             ->willReturn("$cwd/vendor");
@@ -75,7 +76,7 @@ final class ConfigTest extends TestCase
             ],
         ];
 
-        $package = $this->createMock(RootPackageInterface::class);
+        $package = $this->createStub(RootPackageInterface::class);
         $package
             ->method('getExtra')
             ->willReturn($extra);
@@ -83,6 +84,7 @@ final class ConfigTest extends TestCase
         $cwd = Platform::getCwd();
         $config = $this->createMock(\Composer\Config::class);
         $config
+            ->expects($this->once())
             ->method('get')
             ->with('vendor-dir')
             ->willReturn("$cwd/vendor");
@@ -125,6 +127,7 @@ final class ConfigTest extends TestCase
         $cwd = Platform::getCwd();
         $config = $this->createMock(\Composer\Config::class);
         $config
+            ->expects($this->once())
             ->method('get')
             ->with('vendor-dir')
             ->willReturn("$cwd/vendor");
@@ -157,6 +160,7 @@ final class ConfigTest extends TestCase
     {
         $config = $this->createMock(\Composer\Config::class);
         $config
+            ->expects($this->once())
             ->method('get')
             ->with('vendor-dir')
             ->willReturn("");

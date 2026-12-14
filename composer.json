@@ -34,14 +34,14 @@
     }
   },
   "require": {
-    "php": ">=8.2",
+    "php": ">=8.4",
     "composer-plugin-api": "^2.3",
     "composer/class-map-generator": "^1.4"
   },
   "require-dev": {
     "composer/composer": "^2.9.8",
     "phpstan/phpstan": "^2.1.17",
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^13.5"
   },
   "extra": {
     "class": "olvlvl\\ComposerAttributeCollector\\Plugin",

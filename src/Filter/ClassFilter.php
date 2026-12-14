@@ -4,6 +4,7 @@ namespace olvlvl\ComposerAttributeCollector\Filter;
 
 use olvlvl\ComposerAttributeCollector\Filter;
 use olvlvl\ComposerAttributeCollector\Logger;
+use Override;
 use Throwable;
 
 use function class_exists;
@@ -12,6 +13,7 @@ use function trait_exists;
 
 final class ClassFilter implements Filter
 {
+    #[Override]
     public function filter(string $filepath, string $class, Logger $log): bool
     {
         try {

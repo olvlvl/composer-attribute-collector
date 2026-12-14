@@ -7,6 +7,7 @@ use Composer\EventDispatcher\EventSubscriberInterface;
 use Composer\IO\IOInterface;
 use Composer\Plugin\PluginInterface;
 use Composer\Script\Event;
+use Override;
 use Symfony\Component\Process\Process;
 
 use function file_exists;
@@ -23,15 +24,16 @@ use const DIRECTORY_SEPARATOR;
  */
 final class Plugin implements PluginInterface, EventSubscriberInterface
 {
-    public const CACHE_DIR = '.composer-attribute-collector';
-    public const VERSION_MAJOR = 3;
-    public const VERSION_MINOR = 0;
+    public const string CACHE_DIR = '.composer-attribute-collector';
+    public const int VERSION_MAJOR = 4;
+    public const int VERSION_MINOR = 0;
 
     /**
      * @uses onPostAutoloadDump
      *
      * @codeCoverageIgnore
      */
+    #[Override]
     public static function getSubscribedEvents(): array
     {
         return [
@@ -42,6 +44,7 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
     /**
      * @codeCoverageIgnore
      */
+    #[Override]
     public function activate(Composer $composer, IOInterface $io): void
     {
         $vendorDir = Config::resolveVendorDir($composer);
@@ -65,6 +68,7 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
     /**
      * @codeCoverageIgnore
      */
+    #[Override]
     public function deactivate(Composer $composer, IOInterface $io): void
     {
     }
@@ -72,6 +76,7 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
     /**
      * @codeCoverageIgnore
      */
+    #[Override]
     public function uninstall(Composer $composer, IOInterface $io): void
     {
     }

@@ -12,23 +12,23 @@ final class TransientCollection
     /**
      * @var array<class-string, iterable<TransientTargetClass>>
      */
-    public array $classes = [];
+    public private(set) array $classes = [];
 
     /**
      * @var array<class-string, iterable<TransientTargetMethod>>
      */
-    public array $methods = [];
+    public private(set) array $methods = [];
 
     /**
      * @var array<class-string, iterable<TransientTargetParameter>>
      */
-    public array $parameters = [];
+    public private(set) array $parameters = [];
 
     /**
      * @var array<class-string, iterable<TransientTargetProperty>>
      *     Where _key_ is a target class.
      */
-    public array $properties = [];
+    public private(set) array $properties = [];
 
     /**
      * @param class-string $class

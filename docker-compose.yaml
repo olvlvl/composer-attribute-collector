@@ -1,10 +1,10 @@
 ---
 services:
-  app82:
+  app84:
     build:
       context: .
       args:
-        PHP_TAG: '8.2-cli-trixie'
+        PHP_TAG: '8.4-cli-trixie'
     environment:
       PHP_IDE_CONFIG: 'serverName=olvlvl/attribute-collector'
     volumes:

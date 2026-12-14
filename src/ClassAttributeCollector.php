@@ -7,6 +7,8 @@ use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionException;
 
+use function array_any;
+
 /**
  * @internal
  */
@@ -98,13 +100,10 @@ readonly class ClassAttributeCollector
      */
     private static function isAttribute(ReflectionClass $classReflection): bool
     {
-        foreach ($classReflection->getAttributes() as $attribute) {
-            if ($attribute->getName() === Attribute::class) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            $classReflection->getAttributes(),
+            static fn(ReflectionAttribute $attribute): bool => $attribute->getName() === Attribute::class,
+        );
     }
 
     /**

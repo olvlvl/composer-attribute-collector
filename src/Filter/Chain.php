@@ -4,25 +4,29 @@ namespace olvlvl\ComposerAttributeCollector\Filter;
 
 use olvlvl\ComposerAttributeCollector\Filter;
 use olvlvl\ComposerAttributeCollector\Logger;
+use Override;
 
+use function array_all;
+
+/**
+ * @internal
+ */
 final readonly class Chain implements Filter
 {
     /**
-     * @param iterable<Filter> $filters
+     * @param list<Filter> $filters
      */
     public function __construct(
-        private iterable $filters
+        private array $filters
     ) {
     }
 
+    #[Override]
     public function filter(string $filepath, string $class, Logger $log): bool
     {
-        foreach ($this->filters as $filter) {
-            if ($filter->filter($filepath, $class, $log) === false) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(
+            $this->filters,
+            static fn(Filter $filter): bool => $filter->filter($filepath, $class, $log),
+        );
     }
 }

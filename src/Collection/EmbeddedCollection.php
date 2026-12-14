@@ -7,6 +7,7 @@ use olvlvl\ComposerAttributeCollector\TargetClass;
 use olvlvl\ComposerAttributeCollector\TargetMethod;
 use olvlvl\ComposerAttributeCollector\TargetParameter;
 use olvlvl\ComposerAttributeCollector\TargetProperty;
+use Override;
 use RuntimeException;
 use Throwable;
 
@@ -44,6 +45,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function findTargetClasses(string $attribute): array
     {
         return array_map(
@@ -77,6 +79,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function findTargetMethods(string $attribute): array
     {
         return array_map(
@@ -115,6 +118,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function findTargetParameters(string $attribute): array
     {
         return array_map(
@@ -155,6 +159,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function findTargetProperties(string $attribute): array
     {
         return array_map(
@@ -193,6 +198,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function filterTargetClasses(callable $predicate): array
     {
         $ar = [];
@@ -211,6 +217,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function filterTargetMethods(callable $predicate): array
     {
         $ar = [];
@@ -234,6 +241,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function filterTargetParameters(callable $predicate): array
     {
         $ar = [];
@@ -258,6 +266,7 @@ final readonly class EmbeddedCollection implements Collection
     /**
      * @inheritDoc
      */
+    #[Override]
     public function filterTargetProperties(callable $predicate): array
     {
         $ar = [];

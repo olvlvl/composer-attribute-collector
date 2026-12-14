@@ -7,10 +7,14 @@ use olvlvl\ComposerAttributeCollector\TargetClass;
 use olvlvl\ComposerAttributeCollector\TargetMethod;
 use olvlvl\ComposerAttributeCollector\TargetParameter;
 use olvlvl\ComposerAttributeCollector\TargetProperty;
+use Override;
 use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionMethod;
+use ReflectionParameter;
+
+use function array_find;
 
 /**
  * An attribute collection that uses references and reflection to provide instances.
@@ -45,12 +49,13 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function findTargetClasses(string $attribute): array
     {
         $targets = [];
 
         foreach ($this->targetClasses[$attribute] ?? [] as [$class]) {
-            foreach (self::instances((new ReflectionClass($class))->getAttributes($attribute)) as $instance) {
+            foreach (self::instances(new ReflectionClass($class)->getAttributes($attribute)) as $instance) {
                 $targets[] = new TargetClass($instance, $class);
             }
         }
@@ -62,6 +67,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function findTargetMethods(string $attribute): array
     {
         $targets = [];
@@ -69,7 +75,7 @@ final readonly class ReferenceCollection implements Collection
         foreach ($this->targetMethods[$attribute] ?? [] as [$class, $method]) {
             foreach (
                 self::instances(
-                    (new ReflectionClass($class))->getMethod($method)->getAttributes($attribute)
+                    new ReflectionClass($class)->getMethod($method)->getAttributes($attribute)
                 ) as $instance
             ) {
                 $targets[] = new TargetMethod($instance, $class, $method);
@@ -83,16 +89,18 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function findTargetParameters(string $attribute): array
     {
         $targets = [];
 
         foreach ($this->targetParameters[$attribute] ?? [] as [$class, $method, $parameter]) {
-            foreach ((new ReflectionMethod($class, $method))->getParameters() as $p) {
-                if ($p->name !== $parameter) {
-                    continue;
-                }
+            $p = array_find(
+                new ReflectionMethod($class, $method)->getParameters(),
+                static fn(ReflectionParameter $p): bool => $p->name === $parameter,
+            );
 
+            if ($p) {
                 foreach (self::instances($p->getAttributes($attribute)) as $instance) {
                     $targets[] = new TargetParameter($instance, $class, $method, $parameter);
                 }
@@ -106,6 +114,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function findTargetProperties(string $attribute): array
     {
         $targets = [];
@@ -113,7 +122,7 @@ final readonly class ReferenceCollection implements Collection
         foreach ($this->targetProperties[$attribute] ?? [] as [$class, $property]) {
             foreach (
                 self::instances(
-                    (new ReflectionClass($class))->getProperty($property)->getAttributes($attribute)
+                    new ReflectionClass($class)->getProperty($property)->getAttributes($attribute)
                 ) as $instance
             ) {
                 $targets[] = new TargetProperty($instance, $class, $property);
@@ -127,6 +136,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function filterTargetClasses(callable $predicate): array
     {
         $ar = [];
@@ -137,7 +147,7 @@ final readonly class ReferenceCollection implements Collection
                     continue;
                 }
 
-                foreach (self::instances((new ReflectionClass($class))->getAttributes($attribute)) as $instance) {
+                foreach (self::instances(new ReflectionClass($class)->getAttributes($attribute)) as $instance) {
                     $ar[] = new TargetClass($instance, $class);
                 }
             }
@@ -150,6 +160,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function filterTargetMethods(callable $predicate): array
     {
         $ar = [];
@@ -162,7 +173,7 @@ final readonly class ReferenceCollection implements Collection
 
                 foreach (
                     self::instances(
-                        (new ReflectionClass($class))->getMethod($method)->getAttributes($attribute)
+                        new ReflectionClass($class)->getMethod($method)->getAttributes($attribute)
                     ) as $instance
                 ) {
                     $ar[] = new TargetMethod($instance, $class, $method);
@@ -177,6 +188,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function filterTargetParameters(callable $predicate): array
     {
         $ar = [];
@@ -187,11 +199,12 @@ final readonly class ReferenceCollection implements Collection
                     continue;
                 }
 
-                foreach ((new ReflectionMethod($class, $method))->getParameters() as $p) {
-                    if ($p->name !== $parameter) {
-                        continue;
-                    }
+                $p = array_find(
+                    new ReflectionMethod($class, $method)->getParameters(),
+                    static fn(ReflectionParameter $p): bool => $p->name === $parameter,
+                );
 
+                if ($p) {
                     foreach (self::instances($p->getAttributes($attribute)) as $instance) {
                         $ar[] = new TargetParameter($instance, $class, $method, $parameter);
                     }
@@ -206,6 +219,7 @@ final readonly class ReferenceCollection implements Collection
      * @inheritDoc
      * @throws ReflectionException
      */
+    #[Override]
     public function filterTargetProperties(callable $predicate): array
     {
         $ar = [];
@@ -218,7 +232,7 @@ final readonly class ReferenceCollection implements Collection
 
                 foreach (
                     self::instances(
-                        (new ReflectionClass($class))->getProperty($property)->getAttributes($attribute)
+                        new ReflectionClass($class)->getProperty($property)->getAttributes($attribute)
                     ) as $instance
                 ) {
                     $ar[] = new TargetProperty($instance, $class, $property);

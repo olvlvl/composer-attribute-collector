@@ -14,7 +14,7 @@ use const ARRAY_FILTER_USE_KEY;
  */
 class MemoizeAttributeCollector
 {
-    private const KEY = 'attributes';
+    private const string KEY = 'attributes';
 
     /**
      * @var array<class-string, array{

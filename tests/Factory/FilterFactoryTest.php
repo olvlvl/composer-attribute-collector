@@ -2,27 +2,39 @@
 
 namespace tests\olvlvl\ComposerAttributeCollector\Factory;
 
+use Acme\Attribute\Route;
+use Acme\PSR4\EventA;
+use Acme\PSR4\Presentation\ArticleController;
 use olvlvl\ComposerAttributeCollector\Factory\FilterFactory;
-use olvlvl\ComposerAttributeCollector\Filter\Chain;
-use olvlvl\ComposerAttributeCollector\Filter\ClassFilter;
-use olvlvl\ComposerAttributeCollector\Filter\ContentFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
-
-use function iterator_to_array;
+use tests\olvlvl\ComposerAttributeCollector\FakeLogger;
 
 final class FilterFactoryTest extends TestCase
 {
-    public function testCreate(): void
+    #[DataProvider('provideCreate')]
+    public function testCreate(string $filepath, string $class, bool $expected): void
     {
         $filter = FilterFactory::create();
 
-        $this->assertInstanceOf(Chain::class, $filter);
+        // @phpstan-ignore argument.type
+        $actual = $filter->filter($filepath, $class, new FakeLogger());
 
-        $filters = iterator_to_array((new ReflectionProperty(Chain::class, 'filters'))->getValue($filter));
+        $this->assertSame($expected, $actual);
+    }
 
-        $this->assertCount(2, $filters);
-        $this->assertInstanceOf(ContentFilter::class, $filters[0]);
-        $this->assertInstanceOf(ClassFilter::class, $filters[1]);
+    /**
+     * @return list<array{ string, string, bool }>
+     */
+    public static function provideCreate(): array
+    {
+        $articleControllerFile = __DIR__ . '/../Acme/PSR4/Presentation/ArticleController.php';
+
+        return [
+            [ $articleControllerFile, ArticleController::class, true ],
+            [ __DIR__ . '/../Acme/PSR4/EventA.php', EventA::class, false ],
+            [ __DIR__ . '/../Acme/Attribute/Route.php', Route::class, false ],
+            [ $articleControllerFile, 'NonExistentClass', false ],
+        ];
     }
 }

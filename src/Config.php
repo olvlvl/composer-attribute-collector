@@ -30,28 +30,28 @@ use const DIRECTORY_SEPARATOR;
  */
 final readonly class Config
 {
-    public const EXTRA = 'composer-attribute-collector';
-    public const EXTRA_INCLUDE = 'include';
-    public const EXTRA_EXCLUDE = 'exclude';
-    public const EXTRA_STRATEGY = 'strategy';
+    public const string EXTRA = 'composer-attribute-collector';
+    public const string EXTRA_INCLUDE = 'include';
+    public const string EXTRA_EXCLUDE = 'exclude';
+    public const string EXTRA_STRATEGY = 'strategy';
     /**
      * Use {@link self::STRATEGY_REFERENCE} to generate a reference representation of the collected attributes.
      * Getting attributes this way ensures maximum compatibility, but requires reflection.
      */
-    public const STRATEGY_REFERENCE = 'reference';
+    public const string STRATEGY_REFERENCE = 'reference';
     /**
      * Use {@link self::STRATEGY_EMBEDDED} to generate an embedded representation of the collected attributes,
      * with their arguments. Getting attributes this way requires no reflection, but fails with closure in constant
      * expressions.
      */
-    public const STRATEGY_EMBEDDED = 'embedded';
-    public const ENV_USE_CACHE = 'COMPOSER_ATTRIBUTE_COLLECTOR_USE_CACHE';
-    public const FILENAME = 'attributes.php';
+    public const string STRATEGY_EMBEDDED = 'embedded';
+    public const string ENV_USE_CACHE = 'COMPOSER_ATTRIBUTE_COLLECTOR_USE_CACHE';
+    public const string FILENAME = 'attributes.php';
 
     /**
      * If a path starts with this placeholder, it is replaced with the absolute path to the vendor directory.
      */
-    public const VENDOR_PLACEHOLDER = '{vendor}';
+    public const string VENDOR_PLACEHOLDER = '{vendor}';
 
     public static function from(PartialComposer $composer, bool $isDebug = false): self
     {

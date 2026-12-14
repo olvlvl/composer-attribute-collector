@@ -9,7 +9,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - php-version: "8.2"
+          - php-version: "8.4"
             composer-tweak: "--prefer-lowest"
           - php-version: "8.5"
             composer-tweak: ""

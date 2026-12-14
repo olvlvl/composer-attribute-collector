@@ -5,6 +5,7 @@ namespace olvlvl\ComposerAttributeCollector\Datastore;
 use olvlvl\ComposerAttributeCollector\Datastore;
 use olvlvl\ComposerAttributeCollector\Logger;
 use olvlvl\ComposerAttributeCollector\Plugin;
+use Override;
 
 use function file_exists;
 use function file_get_contents;
@@ -36,6 +37,7 @@ final readonly class FileDatastore implements Datastore
         }
     }
 
+    #[Override]
     public function get(string $key): array
     {
         $filename = $this->formatFilename($key);
@@ -47,6 +49,7 @@ final readonly class FileDatastore implements Datastore
         return self::safeGet($filename);
     }
 
+    #[Override]
     public function set(string $key, array $data): void
     {
         $filename = $this->formatFilename($key);
