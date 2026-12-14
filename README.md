@@ -18,15 +18,15 @@ analysis. (For known targets, traditional reflection remains an option.)
 - No reflection in the generated file
 - Might improve performance
 - No dependency (except Composer of course)
-- A single interface to get attribute targets: classes, methods, and properties
-- Can cache discoveries to speed up consecutive runs.
+- A single interface to get attribute targets: classes, methods, properties, and parameters
+- Can cache discoveries to speed up consecutive runs
 
 > [!NOTE]
 > Currently, the plugin supports class, method, property, and parameter targets.
-> You're welcome to [contribute](CONTRIBUTING.md) if you're interested in expending its support.
+> You're welcome to [contribute](CONTRIBUTING.md) if you're interested in expanding its support.
 
 > [!WARNING]
-> Attributes used on functions are ignored at this time.
+> Attributes used on functions and class constants are ignored at this time.
 
 
 
@@ -68,7 +68,7 @@ foreach (Attributes::findTargetParameters(UserInput::class) as $target) {
 }
 
 // Filter target methods using a predicate.
-// You can also filter target classes and properties.
+// You can also filter target classes, properties, and parameters.
 $predicate = fn($attribute) => is_a($attribute, Route::class, true);
 # or
 $predicate = Attributes::predicateForAttributeInstanceOf(Route::class);
@@ -282,6 +282,8 @@ use attributes itself, it will be ignored. Use the attribute
 `#[\olvlvl\ComposerAttributeCollector\InheritsAttributes]` to force the collection.
 
 ```php
+use olvlvl\ComposerAttributeCollector\InheritsAttributes;
+
 trait UrlTrait
 {
     #[UrlGetter]
